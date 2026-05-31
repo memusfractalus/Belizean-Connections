@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>Connections — Daily Word Groups</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    body {
+      background: #f4f2ef;
+      font-family: 'Segoe UI', 'Inter', system-ui, -apple-system, 'Helvetica Neue', sans-serif;
+      margin: 0;
+      padding: 24px 20px;
+      color: #1e1a17;
+    }
+
+    .app-container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    /* HEADER */
+    .game-header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+    h1 {
+      font-weight: 600;
+      font-size: 2rem;
+      letter-spacing: -0.3px;
+      background: linear-gradient(135deg, #2c3e2f, #4f6f4e);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+      margin: 0 0 6px 0;
+    }
+    .sub {
+      color: #6b5a4e;
+      font-size: 0.9rem;
+      border-top: 1px solid #e2dcd5;
+      display: inline-block;
+      padding-top: 6px;
+    }
+
+    /* stats bar */
+    .stats-bar {
+      background: #fef7e8;
+      border-radius: 60px;
+      padding: 10px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 28px;
+      border: 1px solid #eee5db;
+    }
+    .mistakes, .selected-counter {
+      background: white;
+      padding: 5px 16px;
+      border-radius: 40px;
+      font-weight: 600;
+      font-size: 1rem;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    .mistakes span, .selected-counter span {
+      color: #b45f2b;
+      margin-right: 6px;
+    }
+    .message-area {
+      background: #e9e3db;
+      border-radius: 32px;
+      padding: 8px 20px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: #3b2e26;
+    }
+
+    /* Tiles grid */
+    .tiles-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin: 20px 0 20px;
+    }
+    .tile {
+      background: #fefaf5;
+      border-radius: 20px;
+      padding: 16px 6px;
+      text-align: center;
+      font-weight: 600;
+      font-size: 1rem;
+      color: #1f2c1c;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.05), 0 1px 2px rgba(0,0,0,0.1);
+      transition: all 0.1s ease;
+      cursor: pointer;
+      border: 2px solid #f0e5da;
+      background: white;
+      word-break: break-word;
+    }
+    .tile.selected {
+      background: #d9e6db;
+      border-color: #2f6b2f;
+      color: #1c441c;
+      transform: scale(0.98);
+      box-shadow: inset 0 1px 3px rgba(0,0,0,0.1);
+    }
+    .tile.solved-tile-hidden {
+      display: none;
+    }
+    .action-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin: 16px 0 12px;
+      justify-content: center;
+    }
+    button {
+      background: #eae3da;
+      border: none;
+      padding: 8px 18px;
+      border-radius: 40px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: 0.1s linear;
+      color: #2b3a26;
+      font-family: inherit;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+    }
+    button.primary {
+      background: #3c6e3f;
+      color: white;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+    button.primary:hover {
+      background: #2e582f;
+    }
+    button.danger {
+      background: #e2cfc0;
+      color: #954f2b;
+    }
+    button:hover {
+      background: #d9cfc2;
+      transform: translateY(-1px);
+    }
+    .solved-groups {
+      margin-top: 24px;
+      background: #f9f4ed;
+      border-radius: 28px;
+      padding: 14px 16px;
+    }
+    .solved-title {
+      font-weight: 700;
+      font-size: 0.8rem;
+      letter-spacing: 1px;
+      color: #8b765e;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+    .group-card {
+      background: white;
+      border-radius: 18px;
+      margin-bottom: 12px;
+      padding: 12px 14px;
+      border-left: 6px solid;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+    }
+    .group-name {
+      font-weight: 800;
+      font-size: 1rem;
+      margin-bottom: 8px;
+    }
+    .group-words {
+      font-size: 0.8rem;
+      color: #4f3e30;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .group-words span {
+      background: #f4ede5;
+      padding: 3px 10px;
+      border-radius: 30px;
+    }
+    footer {
+      font-size: 0.7rem;
+      text-align: center;
+      margin-top: 36px;
+      color: #9c8a78;
+    }
+    @media (max-width: 600px) {
+      .tiles-grid { gap: 8px; }
+      .tile { padding: 12px 4px; font-size: 0.85rem; }
+    }
+  </style>
+</head>
+<body>
+<div class="app-container">
+  <div class="game-header">
+    <h1>SCIENCE DEPARTMENT CONNECTIONS</h1>
+    <div class="sub">find the connection between the four groups of four words</div>
+  </div>
+
+  <!-- GAME ZONE (no customization panel visible to players) -->
+  <div class="stats-bar">
+    <div class="mistakes">❌ Mistakes: <span id="mistakesCount">0</span> / 4</div>
+    <div class="selected-counter">🔘 Selected: <span id="selectedCount">0</span> / 4</div>
+    <div class="message-area" id="gameMessage">✨ pick 4 words that share a connection</div>
+  </div>
+
+  <div id="tilesContainer" class="tiles-grid"></div>
+
+  <div class="action-buttons">
+    <button id="submitGuessBtn" class="primary">✔ SUBMIT</button>
+    <button id="shuffleBtn">🃏 SHUFFLE</button>
+    <button id="deselectBtn">✖ DESELECT ALL</button>
+    <button id="resetGameBtn">⟳ RESET PROGRESS</button>
+  </div>
+
+  <div class="solved-groups">
+    <div class="solved-title">✅ SOLVED CATEGORIES</div>
+    <div id="solvedGroupsList">— no groups solved yet —</div>
+  </div>
+  <footer>group 4 related words · max 4 mistakes</footer>
+</div>
+
+<script>
+  // --------------------------------------------------------------
+  //  EDIT THIS SECTION TO CREATE YOUR OWN PUZZLE!
+  //  👇👇👇 CHANGE THE WORDS AND CATEGORIES HERE 👇👇👇
+  // --------------------------------------------------------------
+  const CUSTOM_PUZZLE = {
+    categories: [
+      { name: "BONES OF THE BODY", words: ["RADIUS", "SCAPULA", "MAXILLA", "TRAPEZIUM"] },
+      { name: "PARTS OF A CIRCLE", words: ["CIRCUMFERENCE", "CHORD", "TANGENT", "SECTOR"] },
+      { name: "PLACES ELEMENTS ARE NAMED AFTER", words: ["INDIA", "FRANCE", "POLAND", "JAPAN"] },
+      { name: "HOMOPHONES OF PHYSICS UNITS", words: ["WHAT", "JULES", "HURTS", "MEET HER"] }
+    ]
+  };
+  // --------------------------------------------------------------
+  //  👆👆👆 TO MAKE A NEW PUZZLE, EDIT THE TEXT ABOVE 👆👆👆
+  //  - Each category needs a name and exactly 4 unique words.
+  //  - No duplicate words across categories.
+  //  - Save the file and share — players will only see the game.
+  // --------------------------------------------------------------
+
+  // GLOBAL STATE
+  let activeCategories = [];        // { id, name, words }
+  let unsolvedWords = [];           // { wordId, word, categoryId }
+  let solvedCategoryIds = new Set();
+  let mistakesLeft = 4;
+  let gameActive = true;
+  let selectedIndices = new Set();
+
+  // DOM elements
+  const tilesContainer = document.getElementById('tilesContainer');
+  const mistakesSpan = document.getElementById('mistakesCount');
+  const selectedCountSpan = document.getElementById('selectedCount');
+  const gameMessageDiv = document.getElementById('gameMessage');
+  const solvedGroupsDiv = document.getElementById('solvedGroupsList');
+  const submitBtn = document.getElementById('submitGuessBtn');
+  const shuffleBtn = document.getElementById('shuffleBtn');
+  const deselectBtn = document.getElementById('deselectBtn');
+  const resetGameBtn = document.getElementById('resetGameBtn');
+
+  function uid() {
+    return Date.now() + '-' + Math.random().toString(36).substr(2, 6);
+  }
+
+  // Helper: validate custom puzzle data integrity
+  function validateAndLoadPuzzle(puzzleData) {
+    if (!puzzleData || !puzzleData.categories || puzzleData.categories.length !== 4) {
+      console.error("Invalid puzzle: need exactly 4 categories");
+      return false;
+    }
+    const allWords = [];
+    for (let i = 0; i < puzzleData.categories.length; i++) {
+      const cat = puzzleData.categories[i];
+      if (!cat.name || typeof cat.name !== 'string' || cat.name.trim() === "") {
+        console.error(`Category ${i} has invalid name`);
+        return false;
+      }
+      if (!cat.words || !Array.isArray(cat.words) || cat.words.length !== 4) {
+        console.error(`Category ${i} must have exactly 4 words`);
+        return false;
+      }
+      for (let w of cat.words) {
+        if (typeof w !== 'string' || w.trim() === "") {
+          console.error(`Empty word in category ${cat.name}`);
+          return false;
+        }
+        if (allWords.includes(w.trim())) {
+          console.error(`Duplicate word "${w}" across categories`);
+          return false;
+        }
+        allWords.push(w.trim());
+      }
+    }
+    // all good, build active categories with trimmed values
+    activeCategories = puzzleData.categories.map((cat, idx) => ({
+      id: idx,
+      name: cat.name.trim(),
+      words: cat.words.map(w => w.trim())
+    }));
+    return true;
+  }
+
+  // initialize / reset game using current activeCategories
+  function initGameFromActiveCategories() {
+    if (!activeCategories.length) {
+      console.error("No categories loaded");
+      return false;
+    }
+    solvedCategoryIds.clear();
+    mistakesLeft = 4;
+    gameActive = true;
+    selectedIndices.clear();
+
+    unsolvedWords = [];
+    for (let cat of activeCategories) {
+      for (let w of cat.words) {
+        unsolvedWords.push({
+          wordId: uid(),
+          word: w,
+          categoryId: cat.id
+        });
+      }
+    }
+    shuffleUnsolvedWords();
+    updateMistakesUI();
+    updateSelectedCounter();
+    renderGrid();
+    renderSolvedGroups();
+    gameMessageDiv.innerHTML = '🎯 Find the 4 connections!';
+    gameMessageDiv.style.background = '#e9e3db';
+    checkVictoryCondition();
+    return true;
+  }
+
+  function shuffleUnsolvedWords() {
+    for (let i = unsolvedWords.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [unsolvedWords[i], unsolvedWords[j]] = [unsolvedWords[j], unsolvedWords[i]];
+    }
+    selectedIndices.clear();
+    updateSelectedCounter();
+    renderGrid();
+  }
+
+  function renderGrid() {
+    if (!tilesContainer) return;
+    if (unsolvedWords.length === 0 && solvedCategoryIds.size === activeCategories.length && activeCategories.length > 0) {
+      tilesContainer.innerHTML = '<div style="grid-column:span 4; text-align:center;padding:32px;">🎉 PERFECT! ALL CONNECTIONS FOUND 🎉</div>';
+      return;
+    }
+    tilesContainer.innerHTML = '';
+    unsolvedWords.forEach((item, idx) => {
+      const tile = document.createElement('div');
+      tile.className = 'tile';
+      if (selectedIndices.has(idx)) tile.classList.add('selected');
+      tile.textContent = item.word;
+      tile.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (!gameActive) {
+          showTemporaryMessage('Game over — reset to play again.');
+          return;
+        }
+        if (solvedCategoryIds.has(item.categoryId)) return;
+        if (selectedIndices.has(idx)) {
+          selectedIndices.delete(idx);
+        } else {
+          if (selectedIndices.size >= 4) {
+            showTemporaryMessage('❗ You can only select 4 words/phrases at a time.');
+            return;
+          }
+          selectedIndices.add(idx);
+        }
+        updateSelectedCounter();
+        renderGrid();
+      });
+      tilesContainer.appendChild(tile);
+    });
+  }
+
+  function updateSelectedCounter() {
+    selectedCountSpan.innerText = selectedIndices.size;
+  }
+
+  function updateMistakesUI() {
+    mistakesSpan.innerText = (4 - mistakesLeft);
+  }
+
+  function showTemporaryMessage(msg, isError = true) {
+    gameMessageDiv.innerHTML = msg;
+    gameMessageDiv.style.background = isError ? '#ffe1cf' : '#d9e6db';
+    setTimeout(() => {
+      if (gameMessageDiv) {
+        if (!gameActive && mistakesLeft === 0) {
+          gameMessageDiv.innerHTML = '💀 GAME OVER — no more mistakes. Press reset to try again.';
+          gameMessageDiv.style.background = '#e9e3db';
+        } else if (solvedCategoryIds.size === activeCategories.length && activeCategories.length) {
+          gameMessageDiv.innerHTML = '🎉 EXCELLENT! Puzzle completed! 🎉';
+          gameMessageDiv.style.background = '#d9e6db';
+        } else {
+          gameMessageDiv.innerHTML = '✨ pick 4 words that share a hidden connection';
+          gameMessageDiv.style.background = '#e9e3db';
+        }
+      }
+    }, 2000);
+  }
+
+  function renderSolvedGroups() {
+    if (!solvedGroupsDiv) return;
+    const solved = activeCategories.filter(cat => solvedCategoryIds.has(cat.id));
+    if (solved.length === 0) {
+      solvedGroupsDiv.innerHTML = '— no groups solved yet —';
+      return;
+    }
+    solvedGroupsDiv.innerHTML = '';
+    solved.forEach(cat => {
+      const card = document.createElement('div');
+      card.className = 'group-card';
+      const colors = ['#6f9e6f', '#c4a27a', '#e1b37c', '#8ca8b3'];
+      const color = colors[cat.id % colors.length];
+      card.style.borderLeftColor = color;
+      card.innerHTML = `
+        <div class="group-name">📌 ${escapeHtml(cat.name)}</div>
+        <div class="group-words">${cat.words.map(w => `<span>${escapeHtml(w)}</span>`).join('')}</div>
+      `;
+      solvedGroupsDiv.appendChild(card);
+    });
+  }
+
+  function escapeHtml(str) {
+    return str.replace(/[&<>]/g, function(m) {
+      if (m === '&') return '&amp;';
+      if (m === '<') return '&lt;';
+      if (m === '>') return '&gt;';
+      return m;
+    });
+  }
+
+  function checkVictoryCondition() {
+    if (solvedCategoryIds.size === activeCategories.length && activeCategories.length > 0 && gameActive) {
+      gameActive = false;
+      gameMessageDiv.innerHTML = '🏆 AMAZING! YOU SOLVED EVERY CATEGORY! 🏆';
+      gameMessageDiv.style.background = '#cfe6cf';
+      renderGrid();
+      return true;
+    }
+    return false;
+  }
+
+  function submitGuess() {
+    if (!gameActive) {
+      showTemporaryMessage('Game is finished. Press "RESET PROGRESS" to play again.');
+      return;
+    }
+    if (selectedIndices.size !== 4) {
+      showTemporaryMessage(`Select exactly 4 words (you have ${selectedIndices.size})`);
+      return;
+    }
+    const selectedItems = Array.from(selectedIndices).map(idx => unsolvedWords[idx]);
+    const anySolved = selectedItems.some(item => solvedCategoryIds.has(item.categoryId));
+    if (anySolved) {
+      showTemporaryMessage('Some words are already in a solved group!', true);
+      selectedIndices.clear();
+      renderGrid();
+      updateSelectedCounter();
+      return;
+    }
+    const firstCatId = selectedItems[0].categoryId;
+    const allSameCat = selectedItems.every(item => item.categoryId === firstCatId);
+    if (!allSameCat) {
+      wrongGuess();
+      return;
+    }
+    const targetCategory = activeCategories.find(c => c.id === firstCatId);
+    if (!targetCategory) { wrongGuess(); return; }
+    const selectedWordsSet = new Set(selectedItems.map(i => i.word));
+    const targetWordsSet = new Set(targetCategory.words);
+    let isExactMatch = selectedWordsSet.size === targetWordsSet.size;
+    if (isExactMatch) {
+      for (let w of selectedWordsSet) if (!targetWordsSet.has(w)) { isExactMatch = false; break; }
+    }
+    if (isExactMatch && !solvedCategoryIds.has(firstCatId)) {
+      solvedCategoryIds.add(firstCatId);
+      unsolvedWords = unsolvedWords.filter(item => !selectedWordsSet.has(item.word) || item.categoryId !== firstCatId);
+      selectedIndices.clear();
+      renderGrid();
+      renderSolvedGroups();
+      updateSelectedCounter();
+      showTemporaryMessage(`✔ Correct! Group: ${targetCategory.name}`, false);
+      if (checkVictoryCondition()) {
+        renderSolvedGroups();
+      }
+    } else {
+      wrongGuess();
+    }
+  }
+
+  function wrongGuess() {
+    if (!gameActive) return;
+    mistakesLeft--;
+    updateMistakesUI();
+    showTemporaryMessage(`❌ Not a valid connection! ${mistakesLeft} mistake${mistakesLeft !== 1 ? 's' : ''} left.`, true);
+    selectedIndices.clear();
+    renderGrid();
+    updateSelectedCounter();
+    if (mistakesLeft === 0) {
+      gameActive = false;
+      gameMessageDiv.innerHTML = '💀 GAME OVER — no more attempts. Press reset to try again.';
+      gameMessageDiv.style.background = '#f2cfc2';
+      renderGrid();
+    }
+  }
+
+  function resetProgressHandler() {
+    if (!activeCategories.length) {
+      console.error("No puzzle loaded");
+      return;
+    }
+    solvedCategoryIds.clear();
+    mistakesLeft = 4;
+    gameActive = true;
+    selectedIndices.clear();
+    unsolvedWords = [];
+    for (let cat of activeCategories) {
+      for (let w of cat.words) {
+        unsolvedWords.push({ wordId: uid(), word: w, categoryId: cat.id });
+      }
+    }
+    shuffleUnsolvedWords();
+    updateMistakesUI();
+    updateSelectedCounter();
+    renderGrid();
+    renderSolvedGroups();
+    gameMessageDiv.innerHTML = '🔄 Progress reset. Good luck!';
+    gameMessageDiv.style.background = '#e9e3db';
+    checkVictoryCondition();
+  }
+
+  function shuffleAction() {
+    if (!gameActive && solvedCategoryIds.size === activeCategories.length && activeCategories.length) {
+      showTemporaryMessage('Game finished! Press reset to play again.', true);
+      return;
+    }
+    if (unsolvedWords.length) {
+      shuffleUnsolvedWords();
+      selectedIndices.clear();
+      updateSelectedCounter();
+      renderGrid();
+      showTemporaryMessage('Words shuffled!', false);
+    } else {
+      showTemporaryMessage('All categories solved! Reset to play.', false);
+    }
+  }
+
+  // Event binding
+  submitBtn.addEventListener('click', submitGuess);
+  shuffleBtn.addEventListener('click', shuffleAction);
+  deselectBtn.addEventListener('click', () => {
+    if (!gameActive && mistakesLeft === 0) {
+      showTemporaryMessage('Game over, reset to continue');
+      return;
+    }
+    selectedIndices.clear();
+    updateSelectedCounter();
+    renderGrid();
+    showTemporaryMessage('Selection cleared', false);
+  });
+  resetGameBtn.addEventListener('click', resetProgressHandler);
+
+  // --------------------------------------------------------------
+  // Load the puzzle from the easy-edit CUSTOM_PUZZLE object
+  // --------------------------------------------------------------
+  (function setupPuzzle() {
+    if (validateAndLoadPuzzle(CUSTOM_PUZZLE)) {
+      initGameFromActiveCategories();
+    } else {
+      // Fallback example in case of editing error
+      console.warn("Custom puzzle invalid, using fallback safe puzzle");
+      const fallback = {
+        categories: [
+          { name: "🌿 PLANTS", words: ["Fern", "Oak", "Rose", "Moss"] },
+          { name: "🐕 ANIMALS", words: ["Wolf", "Fox", "Bear", "Deer"] },
+          { name: "🔧 TOOLS", words: ["Hammer", "Wrench", "Screwdriver", "Pliers"] },
+          { name: "🎵 MUSIC", words: ["Jazz", "Rock", "Blues", "Pop"] }
+        ]
+      };
+      if (validateAndLoadPuzzle(fallback)) {
+        initGameFromActiveCategories();
+      } else {
+        gameMessageDiv.innerHTML = "⚠️ Puzzle configuration error. Check categories.";
+      }
+    }
+  })();
+</script>
+</body>
+</html>
